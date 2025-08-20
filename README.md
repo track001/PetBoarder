@@ -39,3 +39,91 @@ The project focuses on clean entity relationships and extensible design to allow
 'room_type' has many 'room'  
 'vaccine_record' belongs to 'pet'  
 'staff_user' manages many 'booking' and 'daily_task'  
+```
+
+---
+``` python
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+
+class User(AbstractUser):
+    phone = models.CharField(max_length=15)
+    address = models.TextField()
+
+class StaffUser(User):
+    role = models.CharField(max_length=50)
+
+class Pet(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="pets")
+    name = models.CharField(max_length=50)
+    species = models.CharField(max_length=20)
+    breed = models.CharField(max_length=50)
+    age = models.PositiveIntegerField()
+    temperament = models.TextField(blank=True)
+
+class VaccineRecord(models.Model):
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="vaccines")
+    type = models.CharField(max_length=50)
+    expiration_date = models.DateField()
+
+class RoomType(models.Model):
+    name = models.CharField(max_length=50)
+    capacity = models.IntegerField()
+
+class Room(models.Model):
+    room_type = models.ForeignKey(RoomType, on_delete=models.CASCADE)
+    label = models.CharField(max_length=20)
+    status = models.CharField(max_length=20, default="available")
+
+class Service(models.Model):
+    name = models.CharField(max_length=50)
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+
+class Booking(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    room = models.ForeignKey(Room, on_delete=models.SET_NULL, null=True)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    status = models.CharField(max_length=20, default="pending")
+
+class BookingPet(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE)
+    diet = models.TextField(blank=True)
+    meds = models.TextField(blank=True)
+
+class Payment(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    method = models.CharField(max_length=20)
+    status = models.CharField(max_length=20, default="unpaid")
+```
+
+---
+
+## Technical Approach
+
+- **Backend**: Python, Django, Django REST Framework (for APIs)  
+- **Database**: PostgreSQL (structured relational data)  
+- **Frontend**: React (for booking calendar, dashboards, and real-time updates)  
+- **Auth**: Django built-in authentication with JWT or OAuth2 for APIs  
+- **Deployment**: Docker + AWS (ECS or EC2 with RDS for PostgreSQL)  
+- **Testing**: Django unit tests, integration tests around booking and payments  
+- **CI/CD**: GitHub Actions for linting, testing, and deploying to staging  
+
+---
+
+## Roadmap
+
+- [ ] Implement core booking and pet management  
+- [ ] Add staff dashboard with daily task tracking  
+- [ ] Integrate payment gateway (Stripe/PayPal)  
+- [ ] Add notifications via email/SMS  
+- [ ] Extend to grooming/daycare services  
+- [ ] Build reporting dashboards for admins  
+
+---
+
+## Why This Project
+
+This design is a way to practice full-stack development with real-world complexity. It combines relational data modeling, REST APIs, and user role management in a way that can grow with new features. It also reflects the kind of systems thinking I want to strengthen as I transition back into a more software-focused role.
